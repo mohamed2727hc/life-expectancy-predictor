@@ -1,11 +1,13 @@
 import pandas as pd
 import numpy as np
+import os
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import FunctionTransformer
 from sklearn.model_selection import train_test_split
+from clean_data.clean_data import cleaning_the_data
 
 def splitting_data(data):
     """
@@ -102,3 +104,51 @@ def preprocess_data(X_train, X_test):
     
     return X_train_df, X_test_df
 
+
+def run_preprocessing(data_path=None):
+    """
+    Full preprocessing pipeline for the WHO dataset.
+    Steps:
+        1. Load raw CSV
+        2. Clean the data (imputation, feature engineering of school enrollment)
+        3. Split into train / test sets
+        4. Apply the sklearn preprocessing pipeline (scaling + encoding)
+
+    Parameters
+    ----------
+    data_path : str, optional
+        Path to WHO.csv. Defaults to 'Data/WHO.csv' relative to project root.
+
+    Returns
+    -------
+    X_train : pd.DataFrame  — scaled & encoded training features
+    X_test  : pd.DataFrame  — scaled & encoded test features
+    y_train : pd.Series     — training target (LifeExpectancy)
+    y_test  : pd.Series     — test target (LifeExpectancy)
+    """
+    if data_path is None:
+        # Resolve path relative to project root (two levels up from this file)
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        data_path = os.path.join(base_dir, 'Data', 'WHO.csv')
+
+    # 1. Load raw data
+    print(f"Loading data from: {data_path}")
+    raw_data = pd.read_csv(data_path)
+    print(f"  Raw data shape: {raw_data.shape}")
+
+    # 2. Clean data (imputation + combines school enrollment columns)
+    print("Cleaning data...")
+    cleaning_the_data(raw_data)
+    print(f"  Cleaned data shape: {raw_data.shape}")
+
+    # 3. Split into features / target, then train / test
+    print("Splitting data...")
+    X_train_raw, X_test_raw, y_train, y_test = splitting_data(raw_data)
+    print(f"  X_train: {X_train_raw.shape} | X_test: {X_test_raw.shape}")
+
+    # 4. Apply sklearn preprocessing pipeline
+    print("Applying preprocessing pipeline (scaling + encoding)...")
+    X_train, X_test = preprocess_data(X_train_raw, X_test_raw)
+    print(f"  Preprocessed X_train: {X_train.shape} | X_test: {X_test.shape}")
+
+    return X_train, X_test, y_train, y_test
