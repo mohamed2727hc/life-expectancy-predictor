@@ -31,3 +31,10 @@ ehthumbs.db
 
 # Crash reports
 *.stackdump
+
+# Ignore model files
+*.pkl
+*.joblib
+*.h5
+*.pt
+

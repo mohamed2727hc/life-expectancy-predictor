@@ -1,7 +1,6 @@
-import pandas as pd 
+import pandas as pd
 import numpy as np
 
-data=pd.read_csv('Data/WHO.csv')
 
 def cleaning_the_data(data):
     # FertilityRate column
@@ -17,7 +16,7 @@ def cleaning_the_data(data):
 
     # ChildMortality column
     data['ChildMortality'] = np.round(data['ChildMortality'].astype(float))
-     
+
     # CellularSubscribers column
     data['CellularSubscribers'] = np.round(data['CellularSubscribers'].astype(float))
     impute = int(np.round(data['CellularSubscribers'].mean()))
@@ -42,9 +41,12 @@ def cleaning_the_data(data):
     data['PrimarySchoolEnrollmentMale'] = np.round(data['PrimarySchoolEnrollmentMale'].astype(float))
     impute = int(np.round(data['PrimarySchoolEnrollmentMale'].mean()))
     data['PrimarySchoolEnrollmentMale'] = data['PrimarySchoolEnrollmentMale'].fillna(impute)
+    
 
-    # Average Primary School Enrollment
-    data['PrimarySchoolEnrollment'] = np.round((data['PrimarySchoolEnrollmentMale'] + data['PrimarySchoolEnrollmentFemale']) / 2)
-    data.drop(columns=['PrimarySchoolEnrollmentMale', 'PrimarySchoolEnrollmentFemale'], inplace=True)
-    
-    
+# ── Only runs when you execute this file directly (not on import) ──────────
+if __name__ == "__main__":
+    import os
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    data = pd.read_csv(os.path.join(base_dir, 'Data', 'WHO.csv'))
+    cleaning_the_data(data)
+    print(data.head())
